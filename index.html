@@ -1,19 +1,293 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="green">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>WQL❤️</title>
-    <link rel="stylesheet" href="style.css" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CYBER_OPERATIVE // Hacker Resume & Terminal</title>
+
+  <!-- Google Fonts: JetBrains Mono / Fira Code -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Vanilla CSS Stylesheet -->
+  <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
 
-    <canvas id="matrix"></canvas>
-    <div class="hero-text" aria-hidden="true"><span id="heroText">WQL<span class="heart">♥</span></span></div>
-    <div class="controls">
-        <input id="textInput" type="text" value="WQL❤️" maxlength="64" placeholder="输入任意文字…" autocomplete="off" />
-    </div>
+  <!-- Matrix Background Canvas -->
+  <canvas id="matrix-canvas"></canvas>
 
-    <script type="module" src="js/script.js"></script>
+  <!-- CRT Screen Overlay Effects -->
+  <div class="crt-overlay"></div>
+  <div class="crt-vignette"></div>
+
+  <!-- App Wrapper -->
+  <div id="app">
+
+    <!-- Top HUD Bar -->
+    <header class="hud-header">
+      <div class="hud-title">
+        <span class="status-dot"></span>
+        <span class="hud-title-text glitch-text" data-text="CYBER_OPERATIVE // RESUME_DECK">CYBER_OPERATIVE // RESUME_DECK</span>
+      </div>
+
+      <div class="hud-controls">
+        <!-- View Modes -->
+        <button id="btn-view-gui" class="cyber-btn active" title="Graphical UI">🖥 GUI</button>
+        <button id="btn-view-cli" class="cyber-btn" title="Command Line Interface">💻 CLI</button>
+
+        <!-- Reroll Identity Button -->
+        <button id="btn-reroll" class="cyber-btn cyber-btn-warning" title="Procedurally generate a new hacker persona">⚡ REROLL ALIAS</button>
+
+        <!-- Theme Selector -->
+        <select id="theme-select" class="cyber-select" title="Switch Matrix Palette">
+          <option value="green">MATRIX GREEN</option>
+          <option value="cyan">CYBER CYAN</option>
+          <option value="amber">AMBER CRT</option>
+          <option value="purple">SYNTH PURPLE</option>
+        </select>
+
+        <!-- Audio Toggle -->
+        <button id="btn-audio-toggle" class="cyber-btn" title="Toggle Web Audio Synthesizer">🔊 SOUND: ON</button>
+
+        <!-- Matrix Rain Toggle -->
+        <button id="btn-matrix-toggle" class="cyber-btn active" title="Toggle Canvas Matrix Rain">🌧 MATRIX</button>
+
+        <!-- Hire Button -->
+        <button id="btn-sudo-hire" class="cyber-btn cyber-btn-danger" title="Open Hire Modal">🚀 SUDO HIRE</button>
+      </div>
+    </header>
+
+    <!-- GUI DASHBOARD VIEW -->
+    <main id="gui-dashboard-view" class="dashboard-grid">
+
+      <!-- LEFT SIDEBAR: PROFILE & QUICK METRICS -->
+      <aside class="sidebar-col">
+        <div class="cyber-card">
+          <div class="profile-avatar-container">
+            <div id="prof-avatar" class="avatar-ascii"></div>
+          </div>
+
+          <div style="text-align: center;">
+            <div id="prof-name" class="profile-name">---</div>
+            <div id="prof-handle" class="profile-handle">@---</div>
+            <div id="prof-clearance" class="clearance-badge">LEVEL 7 CLEARANCE</div>
+          </div>
+
+          <ul class="info-list" style="margin-top: 15px;">
+            <li class="info-item">
+              <span class="info-label">STATUS</span>
+              <span id="prof-status" class="info-value text-accent">---</span>
+            </li>
+            <li class="info-item">
+              <span class="info-label">LOCATION</span>
+              <span id="prof-location" class="info-value">---</span>
+            </li>
+            <li class="info-item">
+              <span class="info-label">PGP KEY</span>
+              <span id="prof-pgp" class="info-value text-cyan">---</span>
+            </li>
+            <li class="info-item">
+              <span class="info-label">EMAIL</span>
+              <span id="prof-email" class="info-value">---</span>
+            </li>
+          </ul>
+
+          <div style="margin-top: 15px; border-top: 1px dashed var(--text-dim); padding-top: 10px;">
+            <div class="card-title" style="font-size: 0.85rem; margin-bottom: 8px;">OPERATIVE MOTTO</div>
+            <blockquote id="prof-quote" class="text-muted" style="font-style: italic; font-size: 0.8rem;">---</blockquote>
+          </div>
+        </div>
+
+        <!-- QUICK STATS CARD -->
+        <div class="cyber-card">
+          <div class="card-header">
+            <span class="card-title">TELEMETRY</span>
+            <span class="card-tag">LIVE</span>
+          </div>
+          <ul class="info-list">
+            <li class="info-item">
+              <span class="info-label">DISCOVERED CVES</span>
+              <span id="stat-cves" class="info-value text-danger">0</span>
+            </li>
+            <li class="info-item">
+              <span class="info-label">BOUNTY EARNINGS</span>
+              <span id="stat-bounties" class="info-value text-accent">$0</span>
+            </li>
+            <li class="info-item">
+              <span class="info-label">DEF CON CTF RANK</span>
+              <span id="stat-ctf" class="info-value text-cyan">#1 Global</span>
+            </li>
+            <li class="info-item">
+              <span class="info-label">SYSTEM UPTIME</span>
+              <span id="stat-uptime" class="info-value">99.9%</span>
+            </li>
+          </ul>
+        </div>
+      </aside>
+
+      <!-- RIGHT MAIN CONTENT: TABS & SECTIONS -->
+      <section class="main-col">
+        <!-- Navigation Tabs -->
+        <nav class="cyber-tabs">
+          <button class="tab-btn active" data-tab="overview">[01_OVERVIEW]</button>
+          <button class="tab-btn" data-tab="skills">[02_SKILLS]</button>
+          <button class="tab-btn" data-tab="operations">[03_OPERATIONS]</button>
+          <button class="tab-btn" data-tab="projects">[04_PROJECTS]</button>
+          <button class="tab-btn" data-tab="certs">[05_CERTS]</button>
+        </nav>
+
+        <!-- TAB 1: OVERVIEW -->
+        <div id="tab-overview" class="tab-pane active">
+          <div class="cyber-card">
+            <div class="card-header">
+              <span class="card-title">MISSION BRIEFING // EXECUTIVE SUMMARY</span>
+              <span class="card-tag">CONFIDENTIAL</span>
+            </div>
+            <p style="margin-bottom: 12px; font-size: 0.92rem;">
+              Offensive Security Specialist, Zero-Day Exploit Engineer, and Red Team Specialist with expertise in reverse engineering, kernel internals, and automated vulnerability research. Experienced in auditing tier-1 enterprise architectures, quantum cryptography implementations, and high-consequence cloud environments.
+            </p>
+            <p class="text-muted" style="font-size: 0.85rem;">
+              ★ Specializes in crafting custom memory corruption exploits, ROP chain synthesis, and bypass techniques against modern security mitigations (ASLR, DEP, CET, Kernel Guard).
+            </p>
+          </div>
+
+          <!-- Quick Action Bar -->
+          <div class="cyber-card" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between;">
+            <div>
+              <span class="text-bright" style="font-weight: bold;">EXPORT RESUME DATA</span>
+              <div class="text-muted" style="font-size: 0.8rem;">Download raw JSON spec or format for PDF printing</div>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <button id="btn-export-json" class="cyber-btn">📥 DOWNLOAD JSON</button>
+              <button id="btn-print-pdf" class="cyber-btn">🖨 PRINT / PDF</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: SKILLS -->
+        <div id="tab-skills" class="tab-pane">
+          <div class="cyber-card">
+            <div class="card-header">
+              <span class="card-title">CORE SKILLS & PROFICIENCY RADAR</span>
+              <span class="card-tag">MEASURED</span>
+            </div>
+            <div id="skills-list-container">
+              <!-- Skill bars rendered dynamically by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: OPERATIONS / WORK HISTORY -->
+        <div id="tab-operations" class="tab-pane">
+          <div class="cyber-card">
+            <div class="card-header">
+              <span class="card-title">CLASSIFIED WORK HISTORY // OPERATIONS</span>
+              <span class="card-tag">CHRONOLOGICAL</span>
+            </div>
+            <div id="ops-timeline-container" class="timeline">
+              <!-- Timeline rendered dynamically by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: PROJECTS & EXPLOITS -->
+        <div id="tab-projects" class="tab-pane">
+          <div class="cyber-card">
+            <div class="card-header">
+              <span class="card-title">OPEN SOURCE EXPLOITS & TOOLS</span>
+              <span class="card-tag">GITHUB / DARKNET</span>
+            </div>
+            <div id="projects-grid-container" class="projects-grid">
+              <!-- Projects rendered dynamically by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 5: CERTS & CREDENTIALS -->
+        <div id="tab-certs" class="tab-pane">
+          <div class="cyber-card">
+            <div class="card-header">
+              <span class="card-title">CYBERSECURITY CREDENTIALS & ACHIEVEMENTS</span>
+              <span class="card-tag">VERIFIED</span>
+            </div>
+            <ul id="certs-container" class="info-list">
+              <!-- Certs rendered dynamically by JS -->
+            </ul>
+          </div>
+        </div>
+
+      </section>
+    </main>
+
+    <!-- CLI TERMINAL VIEW (HIDDEN BY DEFAULT) -->
+    <main id="terminal-view" class="terminal-container hidden">
+      <div class="terminal-header-bar">
+        <div class="terminal-buttons">
+          <span class="term-btn red"></span>
+          <span class="term-btn yellow"></span>
+          <span class="term-btn green"></span>
+        </div>
+        <div class="text-muted" style="font-size: 0.8rem;">guest@cyber-deck:~ (bash)</div>
+        <div class="text-accent" style="font-size: 0.8rem;">[SSH ENCRYPTED]</div>
+      </div>
+
+      <div id="terminal-output-body" class="terminal-body">
+        <!-- Terminal history output appended here -->
+      </div>
+
+      <div class="terminal-prompt-row">
+        <span class="terminal-prompt">guest@cyber-deck:~$</span>
+        <input id="terminal-input-field" type="text" class="terminal-input" placeholder="type 'help' or commands..." autocomplete="off" spellcheck="false" />
+      </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer style="margin-top: 30px; text-align: center; font-size: 0.78rem;" class="text-muted">
+      <div>[ VANILLA WEB DEVELOPMENT // GITHUB PAGES COMPATIBLE ]</div>
+      <div style="margin-top: 4px;">HOSTED VIA GITHUB PAGES • POWERED BY VANILLA HTML5 / CSS3 / ES6 JS</div>
+    </footer>
+
+  </div>
+
+  <!-- ENCRYPTED HIRE / CONTACT MODAL -->
+  <div id="cyber-modal" class="cyber-modal-backdrop">
+    <div class="cyber-modal-box">
+      <button id="btn-close-modal" class="modal-close-btn">✕</button>
+      <div class="card-title" style="margin-bottom: 12px;">
+        <span>🚀 INITIATE MISSION RECRUITMENT</span>
+      </div>
+      <p class="text-muted" style="font-size: 0.82rem; margin-bottom: 15px;">
+        Send an encrypted transmission to operative target: <span id="modal-email-target" class="text-accent"></span>
+      </p>
+
+      <form id="hire-form">
+        <div class="form-group">
+          <label class="form-label">YOUR HANDLE / ORGANIZATION</label>
+          <input type="text" class="form-input" required placeholder="e.g. Spectre Security Labs" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">RETURN ENCRYPTED EMAIL</label>
+          <input type="email" class="form-input" required placeholder="recruiter@agency.org" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">MISSION BRIEFING / OFFER DETAILS</label>
+          <textarea class="form-textarea" rows="4" required placeholder="Describe project scope, contract terms, or security role..."></textarea>
+        </div>
+        <button type="submit" class="cyber-btn cyber-btn-danger" style="width: 100%; justify-content: center;">
+          📡 TRANSMIT MISSION OFFER
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Vanilla JS Modules -->
+  <script src="js/matrix.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/generator.js"></script>
+  <script src="js/terminal.js"></script>
+  <script src="js/app.js"></script>
+
 </body>
 </html>
